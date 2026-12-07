@@ -9,9 +9,9 @@
 // fee. Score = final BTC x (1 - worst drawdown), so drawdown control is as
 // important as gains.
 //
-// Strategy, in one paragraph: per asset, follow the 3-hour trend only when it
-// agrees with the 12-hour trend (fast 12-candle log-price mean above the slow
-// 48-candle mean, plus positive 12-candle momentum). Buy a volatility-scaled
+// Strategy, in one paragraph: per asset, follow the 6-hour trend only when it
+// agrees with the 24-hour trend (fast 24-candle log-price mean above the slow
+// 96-candle mean, plus positive 24-candle momentum above +1%). Buy a volatility-scaled
 // slice of total holdings (40%, or 20% when recent volatility is high), at
 // most 80% invested across assets. Exit the whole position when the fast
 // trend breaks or the position is 3% underwater. A portfolio-wide guard
@@ -25,16 +25,16 @@ type Asset = "ETH" | "SOL" | "RAY";
 const ASSETS: Asset[] = ["ETH", "SOL", "RAY"];
 
 // Tunables (round numbers, chosen for robustness across windows, not fitted).
-const FAST_N = 12; // 3 hours of 15-minute candles
-const SLOW_N = 48; // 12 hours
+const FAST_N = 24; // 6 hours of 15-minute candles
+const SLOW_N = 96; // 24 hours
 const VOL_N = 24; // 6 hours for the volatility read
-const MOM_MIN = 0.004; // +0.4% over the fast window to enter
+const MOM_MIN = 0.01; // +1.0% over the fast window to enter
 const BUY_PCT = 40; // percent of total holdings per entry
 const BUY_PCT_HOT = 20; // smaller slice when volatility is high
 const VOL_HOT = 0.012; // mean |15m log return| above this counts as hot
 const MAX_INVESTED_PCT = 80; // cap on total deployed across assets
-const STOP_LOSS = -0.03; // exit a position 3% underwater (log terms)
-const COOLDOWN_STEPS = 8; // 2 hours after a sell before re-buying
+const STOP_LOSS = -0.04; // exit a position 4% underwater (log terms)
+const COOLDOWN_STEPS = 16; // 4 hours after a sell before re-buying
 const DD_GUARD = 0.04; // liquidate everything at a 4% drawdown from peak
 const DD_REARM = 0.005; // re-enable buys once within 0.5% of the peak
 
